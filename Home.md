@@ -1,90 +1,86 @@
-# Configuración del WiFi en Wio Terminal: Actualización del Seeed SAMD Core
+# Configuración de WiFi en Wio Terminal: Guía de Actualización del Seeed SAMD Core
 
-**Última actualización**: {{Fecha}}  
-**Autores**: {{Tu equipo}}  
-
----
-
-## Resumen 
-
-Para habilitar el **WiFi en el Wio Terminal**, es **obligatorio** actualizar el núcleo de Arduino **Seeed SAMD** a la versión **1.8.1** (o superior). Esta actualización incluye controladores críticos para el módulo **ESP32**, correcciones de errores y soporte para protocolos modernos.
+![Wio Terminal WiFi](https://example.com/wio-terminal-wifi-image.jpg)  
+*(Imagen ilustrativa del Wio Terminal)*
 
 ---
 
-## Advertencias
-
-{{< admonition type="warning" title="¡No ignores esto!" >}}
-- Versiones del core **<1.8.1** causarán errores como `'rpcWiFi.h' not found`.
-- En **Windows 11/macOS Sonoma**, la actualización evita fallos de drivers USB.
-{{< /admonition >}}
+## 📌 Resumen rápido
+Para **activar el WiFi** en el Wio Terminal, debes actualizar el núcleo **Seeed SAMD** a la versión **1.8.1+**. Esta guía explica cómo hacerlo paso a paso, con soluciones a errores comunes.
 
 ---
 
-## Requisitos previos
+## ⚠️ Advertencias críticas
+> ### ❗¡No ignores esto!  
+> - **Versiones antiguas del core (<1.8.1)** causarán errores como `'rpcWiFi.h' not found`.  
+> - Si usas **Windows 11/macOS recientes**, necesitas drivers actualizados.  
+> - **Cable USB defectuoso** puede simular fallos de instalación.
 
-- **Arduino IDE ≥2.3.0** ([Descargar](https://www.arduino.cc/en/software)).
+---
+
+## 📋 Requisitos previos
+- [Arduino IDE 2.3.0+](https://www.arduino.cc/en/software) instalado.
 - **Cable USB-C** de datos (no solo carga).
 - Conexión a Internet estable.
 
 ---
 
-## Instalación del Seeed SAMD Core 1.8.1
+## 🔧 Instalación paso a paso
 
-### Paso 1: Actualizar el Arduino IDE
+### 1. Actualizar Arduino IDE
 1. Abre el Arduino IDE.
-2. Ve a **Help → Check for Updates**.
+2. Ve a **`Help > Check for Updates`**.
 3. Reinicia el IDE después de actualizar.
 
-{{< admonition type="tip" >}}
-**Linux**: Ejecuta `sudo chmod a+rw /dev/ttyACM0` para permisos de puerto.
-{{< /admonition >}}
+> 💡 **Tip para Linux**  
+> Ejecuta esto para permisos de puerto:  
+> ```bash
+> sudo chmod a+rw /dev/ttyACM0
+> ```
 
 ---
 
-### Paso 2: Instalar el núcleo Seeed SAMD
-1. **Tools → Board → Boards Manager**.
+### 2. Instalar el núcleo Seeed SAMD 1.8.1
+1. En el IDE, navega a:  
+   **`Tools > Board > Boards Manager`**.  
+   ![Boards Manager](https://example.com/boards-manager-screenshot.png)
 2. Busca **"Wio Terminal"**.
 3. Selecciona **versión 1.8.1** → Haz clic en **Install**.
 
-![Buscar Wio Terminal en Boards Manager](https://example.com/screenshot-boards-manager.png)
+> ⚠️ **Nota importante**  
+> Si el IDE no detecta la placa después de instalar:  
+> - Reinicia el IDE.  
+> - [Descarga drivers USB aquí](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/).
 
 ---
 
-### Paso 3: Verificar instalación
-1. **Tools → Board → Seeed SAMD Boards → Wio Terminal**.
-2. Confirma en **Boards Manager** que la versión sea **1.8.1 Installed**.
+### 3. Actualizar bibliotecas obligatorias
+Ve a **`Sketch > Include Library > Manage Libraries`** y actualiza:
 
-{{< admonition type="danger" >}}
-**Error común**: Si el IDE no detecta el Wio Terminal:
-- Reinicia el IDE.
-- Reinstala drivers USB desde [aquí](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/).
-{{< /admonition >}}
-
----
-
-## Actualización de bibliotecas
-
-Actualiza estas bibliotecas desde **Library Manager** (`Sketch → Include Library → Manage Libraries`):
-
-| Biblioteca            | Versión mínima |
-|-----------------------|----------------|
-| `rpcWiFi`             | 1.0.6          |
-| `Seeed_Arduino_FS`    | 2.1.1          |
+| **Biblioteca**       | **Versión mínima** | **Función**               |
+|----------------------|--------------------|---------------------------|
+| `rpcWiFi`            | 1.0.6              | Conexión WiFi/Bluetooth   |
+| `Seeed_Arduino_FS`   | 2.1.1              | Sistema de archivos       |
+| `WioTFT`             | 1.0.0              | Control de pantalla       |
 
 ---
 
-## Solución de problemas
+## 🚨 Solución de errores comunes
 
-### Error: "Failed to connect to ESP32"
+### Error: **"Failed to connect to ESP32"**
 1. Verifica que el core sea **1.8.1**.
-2. Prueba este código:
+2. Prueba este código de diagnóstico:
 ```cpp
 #include <rpcWiFi.h>
+
 void setup() {
   Serial.begin(115200);
   WiFi.begin("SSID", "PASSWORD");
-  while (WiFi.status() != WL_CONNECTED) delay(500);
-  Serial.print("IP: "); 
-  Serial.println(WiFi.localIP());
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConectado!");
 }
+
 void loop() {}
